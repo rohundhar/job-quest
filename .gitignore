@@ -1,0 +1,27 @@
+# ---------------------------------------------------------------
+# Real job data — private. The public demo uses demo_data/ instead.
+# ---------------------------------------------------------------
+postings.csv
+postings_overflow.csv
+
+# Your tracked progress (statuses, notes, XP, saved filters)
+job_tracker_state.json
+job_tracker_state.backup.json
+*.tmp
+
+# Pipeline outputs and the personal candidate profile
+job_pipeline/data/
+job_pipeline/candidate_profile.md
+
+# Resume / personal documents
+Resources/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

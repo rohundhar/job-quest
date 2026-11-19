@@ -1,0 +1,659 @@
+{
+  "_note": "Companies whose public job boards are pulled every week. ats = greenhouse | ashby | lever; slug = the company's board name. type = core_ai (AI-native) or ai_forward (AI-heavy product company). Add or remove entries freely; the weekly run may also append newly discovered AI companies.",
+  "companies": [
+    {
+      "name": "Anthropic",
+      "ats": "greenhouse",
+      "slug": "anthropic",
+      "type": "core_ai"
+    },
+    {
+      "name": "Scale AI",
+      "ats": "greenhouse",
+      "slug": "scaleai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Databricks",
+      "ats": "greenhouse",
+      "slug": "databricks",
+      "type": "core_ai"
+    },
+    {
+      "name": "xAI",
+      "ats": "greenhouse",
+      "slug": "xai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Glean",
+      "ats": "greenhouse",
+      "slug": "gleanwork",
+      "type": "core_ai"
+    },
+    {
+      "name": "Together AI",
+      "ats": "greenhouse",
+      "slug": "togetherai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Figure AI",
+      "ats": "greenhouse",
+      "slug": "figureai",
+      "type": "core_ai"
+    },
+    {
+      "name": "CoreWeave",
+      "ats": "greenhouse",
+      "slug": "coreweave",
+      "type": "core_ai"
+    },
+    {
+      "name": "Vercel",
+      "ats": "greenhouse",
+      "slug": "vercel",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Snorkel AI",
+      "ats": "greenhouse",
+      "slug": "snorkelai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Typeface",
+      "ats": "greenhouse",
+      "slug": "typeface",
+      "type": "core_ai"
+    },
+    {
+      "name": "Stability AI",
+      "ats": "greenhouse",
+      "slug": "stabilityai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Labelbox",
+      "ats": "greenhouse",
+      "slug": "labelbox",
+      "type": "core_ai"
+    },
+    {
+      "name": "AssemblyAI",
+      "ats": "greenhouse",
+      "slug": "assemblyai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Turing",
+      "ats": "greenhouse",
+      "slug": "turing",
+      "type": "core_ai"
+    },
+    {
+      "name": "AlphaSense",
+      "ats": "greenhouse",
+      "slug": "alphasense",
+      "type": "core_ai"
+    },
+    {
+      "name": "Imbue",
+      "ats": "greenhouse",
+      "slug": "imbue",
+      "type": "core_ai"
+    },
+    {
+      "name": "Invisible Technologies",
+      "ats": "greenhouse",
+      "slug": "invisibletech",
+      "type": "core_ai"
+    },
+    {
+      "name": "Inflection AI",
+      "ats": "greenhouse",
+      "slug": "inflectionai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Lovable",
+      "ats": "greenhouse",
+      "slug": "lovable",
+      "type": "core_ai"
+    },
+    {
+      "name": "Arize AI",
+      "ats": "greenhouse",
+      "slug": "arizeai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Hume AI",
+      "ats": "greenhouse",
+      "slug": "humeai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Duolingo",
+      "ats": "greenhouse",
+      "slug": "duolingo",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Intercom",
+      "ats": "greenhouse",
+      "slug": "intercom",
+      "type": "ai_forward"
+    },
+    {
+      "name": "OpenAI",
+      "ats": "ashby",
+      "slug": "openai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Cohere",
+      "ats": "ashby",
+      "slug": "cohere",
+      "type": "core_ai"
+    },
+    {
+      "name": "Perplexity",
+      "ats": "ashby",
+      "slug": "perplexity",
+      "type": "core_ai"
+    },
+    {
+      "name": "ElevenLabs",
+      "ats": "ashby",
+      "slug": "elevenlabs",
+      "type": "core_ai"
+    },
+    {
+      "name": "Cursor (Anysphere)",
+      "ats": "ashby",
+      "slug": "cursor",
+      "type": "core_ai"
+    },
+    {
+      "name": "Sierra",
+      "ats": "ashby",
+      "slug": "sierra",
+      "type": "core_ai"
+    },
+    {
+      "name": "Harvey",
+      "ats": "ashby",
+      "slug": "harvey",
+      "type": "core_ai"
+    },
+    {
+      "name": "Legora",
+      "ats": "ashby",
+      "slug": "legora",
+      "type": "core_ai"
+    },
+    {
+      "name": "Hebbia",
+      "ats": "ashby",
+      "slug": "hebbia-ai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Rogo",
+      "ats": "ashby",
+      "slug": "rogo",
+      "type": "core_ai"
+    },
+    {
+      "name": "Decagon",
+      "ats": "ashby",
+      "slug": "decagon",
+      "type": "core_ai"
+    },
+    {
+      "name": "Cognition",
+      "ats": "ashby",
+      "slug": "cognition",
+      "type": "core_ai"
+    },
+    {
+      "name": "Clay",
+      "ats": "ashby",
+      "slug": "claylabs",
+      "type": "core_ai"
+    },
+    {
+      "name": "Modal",
+      "ats": "ashby",
+      "slug": "modal",
+      "type": "core_ai"
+    },
+    {
+      "name": "Baseten",
+      "ats": "ashby",
+      "slug": "baseten",
+      "type": "core_ai"
+    },
+    {
+      "name": "Fireworks AI",
+      "ats": "ashby",
+      "slug": "fireworks",
+      "type": "core_ai"
+    },
+    {
+      "name": "Pinecone",
+      "ats": "ashby",
+      "slug": "pinecone",
+      "type": "core_ai"
+    },
+    {
+      "name": "Weaviate",
+      "ats": "ashby",
+      "slug": "weaviate",
+      "type": "core_ai"
+    },
+    {
+      "name": "LlamaIndex",
+      "ats": "ashby",
+      "slug": "llamaindex",
+      "type": "core_ai"
+    },
+    {
+      "name": "LangChain",
+      "ats": "ashby",
+      "slug": "langchain",
+      "type": "core_ai"
+    },
+    {
+      "name": "Replit",
+      "ats": "ashby",
+      "slug": "replit",
+      "type": "core_ai"
+    },
+    {
+      "name": "Factory",
+      "ats": "ashby",
+      "slug": "factory",
+      "type": "core_ai"
+    },
+    {
+      "name": "Warp",
+      "ats": "ashby",
+      "slug": "warp",
+      "type": "core_ai"
+    },
+    {
+      "name": "E2B",
+      "ats": "ashby",
+      "slug": "e2b",
+      "type": "core_ai"
+    },
+    {
+      "name": "Browserbase",
+      "ats": "ashby",
+      "slug": "browserbase",
+      "type": "core_ai"
+    },
+    {
+      "name": "Exa",
+      "ats": "ashby",
+      "slug": "exa",
+      "type": "core_ai"
+    },
+    {
+      "name": "Tavily",
+      "ats": "ashby",
+      "slug": "tavily",
+      "type": "core_ai"
+    },
+    {
+      "name": "Runway",
+      "ats": "ashby",
+      "slug": "runway",
+      "type": "core_ai"
+    },
+    {
+      "name": "Pika",
+      "ats": "ashby",
+      "slug": "pika",
+      "type": "core_ai"
+    },
+    {
+      "name": "Luma AI",
+      "ats": "ashby",
+      "slug": "lumaai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Black Forest Labs",
+      "ats": "ashby",
+      "slug": "black-forest-labs",
+      "type": "core_ai"
+    },
+    {
+      "name": "Midjourney",
+      "ats": "ashby",
+      "slug": "midjourney",
+      "type": "core_ai"
+    },
+    {
+      "name": "Ideogram",
+      "ats": "ashby",
+      "slug": "ideogram",
+      "type": "core_ai"
+    },
+    {
+      "name": "Suno",
+      "ats": "ashby",
+      "slug": "suno",
+      "type": "core_ai"
+    },
+    {
+      "name": "Synthesia",
+      "ats": "ashby",
+      "slug": "synthesia",
+      "type": "core_ai"
+    },
+    {
+      "name": "Cartesia",
+      "ats": "ashby",
+      "slug": "cartesia",
+      "type": "core_ai"
+    },
+    {
+      "name": "Deepgram",
+      "ats": "ashby",
+      "slug": "deepgram",
+      "type": "core_ai"
+    },
+    {
+      "name": "Vapi",
+      "ats": "ashby",
+      "slug": "vapi",
+      "type": "core_ai"
+    },
+    {
+      "name": "Bland AI",
+      "ats": "ashby",
+      "slug": "bland",
+      "type": "core_ai"
+    },
+    {
+      "name": "Parloa",
+      "ats": "ashby",
+      "slug": "parloa",
+      "type": "core_ai"
+    },
+    {
+      "name": "Character.AI",
+      "ats": "ashby",
+      "slug": "character",
+      "type": "core_ai"
+    },
+    {
+      "name": "Reka AI",
+      "ats": "ashby",
+      "slug": "reka",
+      "type": "core_ai"
+    },
+    {
+      "name": "Poolside",
+      "ats": "ashby",
+      "slug": "poolside",
+      "type": "core_ai"
+    },
+    {
+      "name": "Magic",
+      "ats": "ashby",
+      "slug": "magic",
+      "type": "core_ai"
+    },
+    {
+      "name": "Physical Intelligence",
+      "ats": "ashby",
+      "slug": "physicalintelligence",
+      "type": "core_ai"
+    },
+    {
+      "name": "Writer",
+      "ats": "ashby",
+      "slug": "writer",
+      "type": "core_ai"
+    },
+    {
+      "name": "Gamma",
+      "ats": "ashby",
+      "slug": "gamma",
+      "type": "core_ai"
+    },
+    {
+      "name": "Granola",
+      "ats": "ashby",
+      "slug": "granola",
+      "type": "core_ai"
+    },
+    {
+      "name": "Dust",
+      "ats": "ashby",
+      "slug": "dust",
+      "type": "core_ai"
+    },
+    {
+      "name": "Speak",
+      "ats": "ashby",
+      "slug": "speak",
+      "type": "core_ai"
+    },
+    {
+      "name": "Abridge",
+      "ats": "ashby",
+      "slug": "abridge",
+      "type": "core_ai"
+    },
+    {
+      "name": "Ambience Healthcare",
+      "ats": "ashby",
+      "slug": "ambiencehealthcare",
+      "type": "core_ai"
+    },
+    {
+      "name": "Anterior",
+      "ats": "ashby",
+      "slug": "anterior",
+      "type": "core_ai"
+    },
+    {
+      "name": "OpenEvidence",
+      "ats": "ashby",
+      "slug": "openevidence",
+      "type": "core_ai"
+    },
+    {
+      "name": "Nabla",
+      "ats": "ashby",
+      "slug": "nabla",
+      "type": "core_ai"
+    },
+    {
+      "name": "Infinitus",
+      "ats": "ashby",
+      "slug": "infinitus",
+      "type": "core_ai"
+    },
+    {
+      "name": "Freed",
+      "ats": "ashby",
+      "slug": "freed",
+      "type": "core_ai"
+    },
+    {
+      "name": "Commure",
+      "ats": "ashby",
+      "slug": "commure",
+      "type": "core_ai"
+    },
+    {
+      "name": "Tennr",
+      "ats": "ashby",
+      "slug": "tennr",
+      "type": "core_ai"
+    },
+    {
+      "name": "Slingshot AI",
+      "ats": "ashby",
+      "slug": "slingshotai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Owkin",
+      "ats": "ashby",
+      "slug": "owkin",
+      "type": "core_ai"
+    },
+    {
+      "name": "insitro",
+      "ats": "ashby",
+      "slug": "insitro",
+      "type": "core_ai"
+    },
+    {
+      "name": "Chai Discovery",
+      "ats": "ashby",
+      "slug": "chaidiscovery",
+      "type": "core_ai"
+    },
+    {
+      "name": "Formation Bio",
+      "ats": "ashby",
+      "slug": "formation",
+      "type": "core_ai"
+    },
+    {
+      "name": "Mercor",
+      "ats": "ashby",
+      "slug": "mercor",
+      "type": "core_ai"
+    },
+    {
+      "name": "Outset",
+      "ats": "ashby",
+      "slug": "outset",
+      "type": "core_ai"
+    },
+    {
+      "name": "Listen Labs",
+      "ats": "ashby",
+      "slug": "listenlabs",
+      "type": "core_ai"
+    },
+    {
+      "name": "Crosby",
+      "ats": "ashby",
+      "slug": "crosby",
+      "type": "core_ai"
+    },
+    {
+      "name": "Unify",
+      "ats": "ashby",
+      "slug": "unify",
+      "type": "core_ai"
+    },
+    {
+      "name": "Artisan",
+      "ats": "ashby",
+      "slug": "artisan",
+      "type": "core_ai"
+    },
+    {
+      "name": "Attio",
+      "ats": "ashby",
+      "slug": "attio",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Hex",
+      "ats": "ashby",
+      "slug": "hex",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Notion",
+      "ats": "ashby",
+      "slug": "notion",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Handshake",
+      "ats": "ashby",
+      "slug": "handshake",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Eight Sleep",
+      "ats": "ashby",
+      "slug": "eightsleep",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Palantir",
+      "ats": "lever",
+      "slug": "palantir",
+      "type": "core_ai"
+    },
+    {
+      "name": "Hive AI",
+      "ats": "lever",
+      "slug": "hive",
+      "type": "core_ai"
+    },
+    {
+      "name": "Level AI",
+      "ats": "lever",
+      "slug": "levelai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Profound",
+      "ats": "ashby",
+      "slug": "profound",
+      "type": "core_ai"
+    },
+    {
+      "name": "Norm Ai",
+      "ats": "ashby",
+      "slug": "norm-ai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Rilla",
+      "ats": "ashby",
+      "slug": "rilla",
+      "type": "core_ai"
+    },
+    {
+      "name": "Taktile",
+      "ats": "ashby",
+      "slug": "taktile",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Dataiku",
+      "ats": "greenhouse",
+      "slug": "dataiku",
+      "type": "core_ai"
+    },
+    {
+      "name": "Capsa AI",
+      "ats": "ashby",
+      "slug": "capsa",
+      "type": "core_ai"
+    },
+    {
+      "name": "Ramp",
+      "ats": "ashby",
+      "slug": "ramp",
+      "type": "ai_forward"
+    }
+  ]
+}

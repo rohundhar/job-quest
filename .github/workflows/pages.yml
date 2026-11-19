@@ -1,0 +1,80 @@
+# Publishes the tracker/ folder to GitHub Pages.
+#
+# Pages serves tracker/ as the site root, so the app finds its demo dataset at
+# the relative path ./demo/jobs.json even though the site lives under
+# /job-quest/. There is no build step: the app is plain HTML, CSS and JS.
+#
+# One-time setup: repo Settings -> Pages -> Build and deployment -> Source:
+# "GitHub Actions".
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a newer push cancel an in-flight deploy, but never a running one midway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fail loudly rather than publishing a demo with real data in it.
+      - name: Check no real postings are committed
+        run: |
+          if git ls-files --error-unmatch postings.csv postings_overflow.csv 2>/dev/null; then
+            echo "::error::Real postings CSVs are tracked in git. They must stay gitignored."
+            exit 1
+          fi
+          echo "No real postings tracked."
+
+      - name: Check demo data is present and has no live links
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          with open('tracker/demo/jobs.json', encoding='utf-8') as fh:
+              data = json.load(fh)
+          jobs = data.get('jobs', [])
+          if not jobs:
+              sys.exit('demo jobs.json contains no postings')
+          live = [j['Job Key'] for j in jobs
+                  if j.get('Job Posting URL') or j.get('Application URL')]
+          if live:
+              sys.exit('demo data contains live URLs: %s' % live[:5])
+          print('%d demo postings, none with live URLs' % len(jobs))
+          PY
+
+      - name: Check demo data is in sync with the generator
+        run: |
+          python3 tools/make_demo_data.py
+          if ! git diff --quiet; then
+            echo "::error::tracker/demo/jobs.json is stale. Run tools/make_demo_data.py and commit."
+            git diff --stat
+            exit 1
+          fi
+          echo "Demo data matches the generator."
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: tracker
+      - id: deployment
+        uses: actions/deploy-pages@v4

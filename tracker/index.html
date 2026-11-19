@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chivo+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0818'/><rect x='3' y='5' width='10' height='7' fill='%23ffd23f'/><rect x='6' y='3' width='4' height='2' fill='%23ffd23f'/><rect x='7' y='7' width='2' height='3' fill='%230a0818'/></svg>">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ================= HUD ================= -->
+<header class="hud">
+  <div class="hud-brand">
+    <div class="avatar-box" id="avatar" title="Your adventurer evolves as you level up"></div>
+    <div>
+      <h1 class="hud-title">JOB QUEST <span class="demo-badge">DEMO DATA</span></h1>
+      <div class="hud-sub" id="dataNote">loading cartridge…</div>
+    </div>
+  </div>
+
+  <div class="level-block">
+    <div class="level-row">
+      <span class="level-num" id="levelNum">LV 1</span>
+      <span class="level-title" id="levelTitle">Unemployed Apprentice</span>
+    </div>
+    <div class="xpbar">
+      <div class="xpbar-fill" id="xpFill" style="width:0%"></div>
+      <div class="xpbar-text" id="xpText">0 / 100 XP</div>
+    </div>
+  </div>
+
+  <div class="hud-stats" id="hudStats"></div>
+
+  <div class="hud-actions">
+    <span class="save-dot" id="saveDot">—</span>
+    <button class="icon-btn mobile-filter-btn" id="btnMobileFilters" title="Filters">☰</button>
+    <button class="icon-btn" id="btnAchievements" title="Achievements">🏆</button>
+    <button class="icon-btn" id="btnSound" title="Toggle sound">🔊</button>
+    <button class="icon-btn" id="btnCrt" title="Toggle scanlines">📺</button>
+    <button class="icon-btn" id="btnHelp" title="Help &amp; shortcuts">?</button>
+  </div>
+</header>
+
+<!-- ================= LAYOUT ================= -->
+<div class="layout">
+
+  <!-- ---------- FILTER SIDEBAR ---------- -->
+  <aside class="sidebar pix" id="sidebar">
+
+    <div class="section">
+      <label class="section-title" for="q">🔍 Search <span class="hint" id="searchHint"></span></label>
+      <input type="search" id="q" placeholder="title, company, summary, skills…" autocomplete="off">
+    </div>
+
+    <div class="section">
+      <label class="section-title">💾 Saved Loadouts
+        <span class="hint"><button class="mini-btn" id="btnSaveFilter">+ SAVE</button></span>
+      </label>
+      <div class="saved-list" id="savedList"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">⚡ Quick Quests</label>
+      <div class="chips" id="presetChips"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">🎖 Status</label>
+      <div class="chips" id="statusChips"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">📼 Roster</label>
+      <div class="chips" id="sourceChips"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">🏢 Company <span class="hint" id="coHint"></span></label>
+      <input type="search" class="ms-search" id="coSearch" placeholder="filter companies…" autocomplete="off">
+      <div class="ms-list" id="coList"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">📍 Location</label>
+      <div class="chips" id="locChips"></div>
+      <label class="section-title" style="margin-top:12px">🏠 Work Mode</label>
+      <div class="chips" id="modeChips"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">⭐ Seniority</label>
+      <div class="chips" id="senChips"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">🧩 Department <span class="hint" id="deptHint"></span></label>
+      <input type="search" class="ms-search" id="deptSearch" placeholder="filter departments…" autocomplete="off">
+      <div class="ms-list" id="deptList"></div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">📊 Minimum Stats</label>
+      <div class="slider-row">
+        <div class="slider-head"><span>Overall Ranking</span><b id="valOverall">0</b></div>
+        <input type="range" id="minOverall" min="0" max="100" value="0" step="1">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>My Interest</span><b id="valInterest">0</b></div>
+        <input type="range" id="minInterest" min="0" max="100" value="0" step="1">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Their Fit</span><b id="valFit">0</b></div>
+        <input type="range" id="minFit" min="0" max="100" value="0" step="1">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Min Comp (listed)</span><b id="valComp">any</b></div>
+        <input type="range" id="minComp" min="0" max="400" value="0" step="10">
+      </div>
+    </div>
+
+    <div class="section">
+      <label class="section-title">📅 Posted Within</label>
+      <div class="chips" id="dateChips"></div>
+    </div>
+
+    <div class="section">
+      <button id="btnReset" style="width:100%">↺ RESET ALL FILTERS</button>
+    </div>
+  </aside>
+
+  <!-- ---------- RESULTS ---------- -->
+  <main class="main">
+    <div class="toolbar pix">
+      <div class="result-count" id="resultCount">…</div>
+      <div class="toolbar-spacer"></div>
+      <span class="toolbar-label">SORT</span>
+      <select id="sortSel">
+        <option value="overall">Overall Ranking ▼</option>
+        <option value="interest">My Interest ▼</option>
+        <option value="fit">Their Fit ▼</option>
+        <option value="comp">Compensation ▼</option>
+        <option value="posted">Date Posted ▼</option>
+        <option value="company">Company A→Z</option>
+        <option value="title">Job Title A→Z</option>
+        <option value="updated">Recently Updated ▼</option>
+      </select>
+      <button id="btnView" title="Toggle grid / list">▦</button>
+    </div>
+
+    <div class="cards" id="cards"></div>
+    <div class="load-more" id="loadMore"></div>
+  </main>
+</div>
+
+<!-- ================= DETAIL DRAWER ================= -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head" id="drawerHead"></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<!-- ================= MODAL ================= -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">—</h3>
+      <button id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

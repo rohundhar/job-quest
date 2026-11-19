@@ -1,0 +1,21 @@
+{
+  "_note": "Settings for the weekly job-search update. Edit freely; the next run picks up changes.",
+
+  "weights": {
+    "my_interest": 0.75,
+    "their_fit": 0.25
+  },
+
+  "postings_target": 300,
+  "analysis_pool_size": 450,
+  "max_new_analyses_per_run": 400,
+  "batch_size": 20,
+  "description_max_chars": 7000,
+  "drop_cached_analyses_after_days": 120,
+
+  "location_priority": ["NYC", "US Remote"],
+
+  "title_include_regex": "product manag|product lead|head of product|product management|\\bPM\\b|product owner|forward[- ]?deployed|deployment strateg|deployment lead|deployed (engineer|staff|strategist)|deployment (engineer|architect|manager)|solutions? (engineer|architect)|applied ai|\\bai engineer|ai strategist|customer engineer|implementation engineer|founding engineer|product engineer|software engineer|full[- ]?stack|front[- ]?end|mobile|\\bios\\b|android|react|growth|strateg|business operations|bizops|biz ops|chief of staff|technical program|program manager|partnership|go-to-market|\\bgtm\\b|business development|engineering manager|engineering lead|developer relations|devrel|developer advocate|consumer|monetization|startup|venture|corporate development|special projects|strategic projects|entrepreneur|rotational|\\bmba\\b|new grad|member of (technical|product|deployed) staff|generalist|lifecycle|retention|launch|experimentation|activation|ai success|ai outcomes|technical deployment|builder",
+
+  "title_exclude_regex": "research scientist|scientist|\\bresearch engineer|kernel|gpu|cuda|infrastructure|\\binfra\\b|security|recruit|counsel|legal|attorney|paralegal|accountant|accounting|\\btax\\b|payroll|facilities|people partner|hrbp|talent|data ?center|electrical|mechanical|hardware|firmware|network engineer|networking|site reliability|\\bsre\\b|compiler|performance engineer|\\bintern\\b|internship|sales development|\\bsdr\\b|\\bbdr\\b|business development representative|account executive|account manager|account director|procurement|sourcing|supply chain|construction|controller|treasury|payable|receivable|\\baudit|benefits|compensation|workplace|executive assistant|administrative|technician|manufactur|robot|actuator|battery|embedded|pretraining|pre-training|post-training|inference|distributed|storage|database|reliability|cloud platform|platform engineer|devops|observability|systems engineer|data engineer|analytics engineer|machine learning engineer|\\bml engineer|mlops|privacy|compliance|policy|government|federal|public sector|fedramp|clearance|ts/sci|\\bdod\\b|defense|interpretability|alignment|safeguards|biosecurity|fraud|trust (&|and) safety|content|copywriter|designer|design engineer|brand|social media|events|field marketing|demand gen|communications|\\bpr\\b|editor|video|support specialist|support engineer|technical support|help desk|it support|\\bit\\b|desktop|sales engineer|pre-?sales|channel|reseller|renewals|enablement|revenue operations|rev ?ops|sales operations|deal desk|financial analyst|fp&a|investor relations|kubernetes|silicon|chip|asic|\\brtl\\b|verification|quality assurance|\\bqa\\b|test engineer|speech scientist|spanish|portuguese|latam|brazil|mexico|actor|contract\\)|\\(contract|part-time|talent pool|general application|kubernetes|capacity|fleet|compute|caching|vectordb|pki|\\biam\\b|auth|identity|billing platform|sandbox"
+}
