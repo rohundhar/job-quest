@@ -476,6 +476,7 @@ function showLevelUp(L) {
  *  nothing extra to parse here. */
 async function loadJobs() {
   let data = null;
+  let demo = false;
   try {
     const res = await fetch('/api/jobs', { cache: 'no-store' });
     if (res.ok) data = await res.json();
@@ -487,12 +488,14 @@ async function loadJobs() {
     const res = await fetch('./demo/jobs.json', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     data = await res.json();
-    DEMO = true;
+    demo = true;
   }
   META = data.meta || {};
   // The local server also reports demo:true when it falls back to demo_data/,
-  // so a fresh clone with no real CSVs is labelled correctly too.
-  if (META.demo) DEMO = true;
+  // so a fresh clone with no real CSVs is labelled correctly too. Assigned
+  // outright rather than only ever set true, so a reload cannot strand the
+  // app in demo mode.
+  DEMO = demo || !!META.demo;
   JOBS = (data.jobs || []).map(normalise);
 }
 

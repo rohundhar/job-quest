@@ -113,6 +113,13 @@ deterministic, so re-running it produces no diff. The CI workflow fails the
 build if the committed demo data doesn't match the generator, or if any demo
 posting has a live URL.
 
+To check the demo-mode wiring itself (fallback, popup, and that real URLs still
+open), run the front-end tests — no browser or dependencies needed:
+
+```sh
+node tools/test_demo_mode.mjs
+```
+
 ## What stays private
 
 `.gitignore` keeps your actual job search out of the repo:
@@ -137,6 +144,7 @@ tracker/                  the app — published to GitHub Pages as the demo
 job_pipeline/             scrape, score and build the CSVs
 demo_data/                demo postings as CSV (generated)
 tools/make_demo_data.py   the demo data generator
+tools/test_demo_mode.mjs  front-end tests for the demo fallback + popup
 ```
 
 ## License

@@ -54,6 +54,9 @@ jobs:
           print('%d demo postings, none with live URLs' % len(jobs))
           PY
 
+      - name: Test demo-mode wiring
+        run: node tools/test_demo_mode.mjs
+
       - name: Check demo data is in sync with the generator
         run: |
           python3 tools/make_demo_data.py
