@@ -25,3 +25,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Alchemy Station: ingredients, drafts and saved letters
+alchemy_state.json
+alchemy_state.backup.json

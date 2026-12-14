@@ -20,12 +20,19 @@ less like data entry.
   the role, and how much they'd want someone like you.
 - **Tracks your progress** through interested → applied → interviewing → offer,
   with notes, saved filter sets, XP and achievements.
-- **Stays on your machine.** The server binds to `127.0.0.1` only. Nothing is
-  uploaded anywhere.
+- **Writes cover letters** in the [Alchemy Station](#the-alchemy-station-cover-letters):
+  drag ingredients (experience, persona, tone, lens) into a cauldron and Claude
+  writes the letter from your own documents. Optional, and the only part that
+  needs an API.
+- **Stays on your machine.** The server binds to `127.0.0.1` only. The tracker
+  uploads nothing. The Alchemy Station sends only what you put in a letter
+  request to the Anthropic API.
 
 ## Quick start
 
-No dependencies, no build step — Python 3 and a browser are all you need.
+No dependencies, no build step — Python 3 and a browser are all you need. (The
+optional cover-letter builder adds one package; see
+[its setup](#the-alchemy-station-cover-letters).)
 
 ```sh
 git clone git@github.com:rohundhar/job-quest.git
@@ -54,6 +61,7 @@ One codebase, two behaviors, decided at runtime with no build flag:
 | Apply / view posting | opens the real listing | "no posting available" popup |
 | Your progress | `job_tracker_state.json` | browser `localStorage` |
 | Banner | `READY` | `DEMO · LOCAL` + `DEMO DATA` badge |
+| Cover letters | written by Claude through `serve.py` | builder works, writing is switched off |
 
 The front end asks `/api/jobs` first and falls back to the bundled demo file
 when nothing answers. The popup is not a demo-only code path: it fires for *any*
@@ -84,6 +92,56 @@ and the title rules in `config.json`. See
 [`job_pipeline/README.md`](job_pipeline/README.md).
 
 The pipeline is optional. The tracker only cares about the two CSVs.
+
+## The Alchemy Station (cover letters)
+
+`tracker/alchemy.html`: open it with the ⚗ button in the tracker, or with
+**⚗ BREW LETTER** in any job's dossier, which links that job automatically.
+
+- **Shelves** hold *ingredients*: **Experience** (pieces of your career),
+  **Persona** (what the reader should believe about you), **Lens** (engineering,
+  business, product…), **Tone** (formal, casual, bold…) and **Special** one-offs
+  (an ask, a referral, a career pivot). Tones, lenses and a few personas come as
+  starters. **⚗ DISTILL** reads your documents and suggests experience and
+  persona ingredients, and **+** writes your own. Every ingredient is editable.
+- **The cauldron** is the recipe. Drag ingredients in (or click them), reorder
+  them, and ★ the ones to lead with.
+- **The recipient**: name, title, company, role, and context. Linking a tracked
+  job fills in what the tracker knows about it; paste the full posting for a
+  sharper letter.
+- **Vessel, length and potency** set the form (cover letter, letter of
+  introduction, cold email, short note), the word count, and how hard the model
+  thinks.
+- **The archive** lists your documents: everything under `Resources/` (PDF,
+  DOCX, Markdown, text) plus `job_pipeline/candidate_profile.md`. The model
+  treats them as the only source of facts about you. Put past cover letters or
+  writing samples there too.
+
+The letter streams onto an editable parchment. **↻ REFINE** revises it ("shorter",
+"open with a story") and keeps your hand edits. **📖 SAVE** files it in the
+grimoire of saved letters.
+
+### Setup
+
+Writing letters needs the Anthropic SDK and credentials. Everything else on the
+page works without them, and the page tells you which one is missing.
+
+```sh
+python3 -m pip install anthropic   # then restart serve.py
+ant auth login                     # or set ANTHROPIC_API_KEY before starting serve.py
+```
+
+`ant` is Anthropic's CLI (`brew install anthropics/tap/ant`); signing in with it
+needs no API key and no restart. Usage is billed to your Anthropic Console
+account. The model is `claude-opus-5-5`; set `JOBQUEST_MODEL` to use another one.
+Requests opt into Anthropic's server-side refusal fallback, so a request a
+safety filter declines is retried on a fallback model.
+
+Each letter sends the ticked documents, the recipient and your ingredients to the
+API. The documents go first and are cached for a few minutes, so brewing again
+or refining soon after costs less. Nothing else leaves your machine. The
+station's own routes only answer this app: requests from other sites or host
+names are refused.
 
 ## The CSV format
 
@@ -120,6 +178,14 @@ open), run the front-end tests — no browser or dependencies needed:
 node tools/test_demo_mode.mjs
 ```
 
+The Alchemy Station has its own tests, again with no dependencies. The Python
+ones replace Claude with a fake client, so they need no SDK, key or network:
+
+```sh
+python3 tools/test_alchemy.py
+node tools/test_alchemy_ui.mjs
+```
+
 ## What stays private
 
 `.gitignore` keeps your actual job search out of the repo:
@@ -129,22 +195,29 @@ node tools/test_demo_mode.mjs
 - `job_pipeline/candidate_profile.md` — your background
 - `job_pipeline/data/` — pipeline working files and the analysis cache
 - `Resources/` — resume and personal documents
+- `alchemy_state.json` (+ backup) — your ingredients, current draft and saved letters
 
 There are no API keys anywhere in this project. The job-board endpoints are
 public, and the analysis step runs in whatever model client you already use.
+The Alchemy Station reads your credentials at runtime from `ant auth login` or
+`ANTHROPIC_API_KEY`, and never writes them anywhere.
 
 ## Layout
 
 ```
 serve.py                  localhost server + JSON API (stdlib only)
+alchemy.py                cover-letter back end: documents → prompt → Claude
 Job Quest.command         double-click launcher for macOS
 tracker/                  the app — published to GitHub Pages as the demo
   index.html, app.js, app.css
+  alchemy.html, .js, .css the Alchemy Station (cover-letter builder)
   demo/jobs.json          bundled demo dataset (generated)
 job_pipeline/             scrape, score and build the CSVs
 demo_data/                demo postings as CSV (generated)
 tools/make_demo_data.py   the demo data generator
 tools/test_demo_mode.mjs  front-end tests for the demo fallback + popup
+tools/test_alchemy.py     back-end tests for the Alchemy Station
+tools/test_alchemy_ui.mjs front-end tests for the Alchemy Station
 ```
 
 ## License
