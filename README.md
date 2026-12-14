@@ -123,19 +123,58 @@ grimoire of saved letters.
 
 ### Setup
 
-Writing letters needs the Anthropic SDK and credentials. Everything else on the
-page works without them, and the page tells you which one is missing.
+Writing letters needs two things: the Anthropic SDK and credentials for the
+Anthropic API. Everything else on the page works without them, and the page
+says which one is missing.
+
+**1. Install the SDK**, then restart `serve.py`:
 
 ```sh
-python3 -m pip install anthropic   # then restart serve.py
-ant auth login                     # or set ANTHROPIC_API_KEY before starting serve.py
+python3 -m pip install anthropic
 ```
 
-`ant` is Anthropic's CLI (`brew install anthropics/tap/ant`); signing in with it
-needs no API key and no restart. Usage is billed to your Anthropic Console
-account. The model is `claude-opus-5-5`; set `JOBQUEST_MODEL` to use another one.
-Requests opt into Anthropic's server-side refusal fallback, so a request a
-safety filter declines is retried on a fallback model.
+**2. Give it credentials**, in one of two ways:
+
+- **Sign in with `ant auth login`**: no key to store. Install Anthropic's CLI
+  with `brew install anthropics/tap/ant`, run `ant auth login`, and approve in the
+  browser. No restart needed.
+- **Put an API key in `.env`**: this works whether you start Job Quest from a
+  terminal or by double-clicking `Job Quest.command`.
+  1. Create a key at <https://platform.claude.com/keys/api-keys>.
+  2. Copy the template and lock it down:
+     ```sh
+     cp .env.example .env
+     chmod 600 .env
+     ```
+  3. Open `.env` and paste your key after `ANTHROPIC_API_KEY=`.
+  4. Restart `serve.py`. Its startup lines should include
+     `.env -> ANTHROPIC_API_KEY` and `alchemy -> … (ready, model …)`.
+
+Either way, usage is billed to your Anthropic Console account, which is separate
+from a claude.ai subscription.
+
+Good to know:
+
+- **Keep the key out of git.** `.env` is gitignored wherever it sits, `tracker/`
+  included, and `serve.py` never serves it. Never put a real key in
+  `.env.example`. As a backstop, the deploy workflow refuses to publish if a
+  `.env` file or anything shaped like an Anthropic key is committed. If that
+  ever happens, revoke the key in the Console: by then it is already public, and
+  deleting the commit doesn't undo that.
+- **What wins:** a variable exported in your terminal beats `.env`, and any API
+  key beats `ant auth login`.
+- **Avoid exporting the key from `~/.zshrc`** (or another shell profile). Every
+  program you start from a terminal would see it, including other tools that read
+  `ANTHROPIC_API_KEY`. Claude Code is one of them, and can switch its billing to
+  that key. `.env` keeps the key to Job Quest alone.
+- **The model** is `claude-opus-5-5`. Set `JOBQUEST_MODEL` in `.env` to use
+  another one. Requests opt into Anthropic's server-side refusal fallback, so a
+  request a safety filter declines is retried on a fallback model.
+- **The public demo can't write letters**, and no `.env` file or GitHub secret
+  can change that. GitHub Pages serves plain files that anyone can download, so
+  any key built into the page would be public, and the page has no access to your
+  documents. To write letters, run Job Quest on your machine. (CI needs no key
+  either: its tests use a fake Claude client.)
 
 Each letter sends the ticked documents, the recipient and your ingredients to the
 API. The documents go first and are cached for a few minutes, so brewing again
@@ -196,11 +235,12 @@ node tools/test_alchemy_ui.mjs
 - `job_pipeline/data/` — pipeline working files and the analysis cache
 - `Resources/` — resume and personal documents
 - `alchemy_state.json` (+ backup) — your ingredients, current draft and saved letters
+- `.env` — your Anthropic API key, if you use one (`.env.example` is the template)
 
 There are no API keys anywhere in this project. The job-board endpoints are
 public, and the analysis step runs in whatever model client you already use.
-The Alchemy Station reads your credentials at runtime from `ant auth login` or
-`ANTHROPIC_API_KEY`, and never writes them anywhere.
+The Alchemy Station reads credentials at runtime from your gitignored `.env`,
+your environment or `ant auth login`, and never writes them anywhere.
 
 ## Layout
 
@@ -208,6 +248,7 @@ The Alchemy Station reads your credentials at runtime from `ant auth login` or
 serve.py                  localhost server + JSON API (stdlib only)
 alchemy.py                cover-letter back end: documents → prompt → Claude
 Job Quest.command         double-click launcher for macOS
+.env.example              template for .env (API key for the Alchemy Station)
 tracker/                  the app — published to GitHub Pages as the demo
   index.html, app.js, app.css
   alchemy.html, .js, .css the Alchemy Station (cover-letter builder)

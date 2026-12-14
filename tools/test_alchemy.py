@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import zipfile
 from http.server import ThreadingHTTPServer
 from types import SimpleNamespace as NS
@@ -198,7 +199,7 @@ class TestPrompt(ArchiveCase):
 
     def test_brew_request_shape(self):
         req = alchemy.build_brew_request({"recipe": self.RECIPE, "docs": ["Resources/Letters/acme.md"], "potency": "deep"})
-        self.assertEqual(req["model"], alchemy.MODEL)
+        self.assertEqual(req["model"], alchemy.model())
         self.assertEqual(req["betas"], ["server-side-fallback-2026-07-01"])
         self.assertEqual(req["fallbacks"], "default")
         self.assertEqual(req["thinking"], {"type": "adaptive"})
@@ -378,6 +379,67 @@ class TestBrew(ArchiveCase):
         self.assertEqual(cm.exception.kind, "refusal")
 
 
+class TestEnvFile(unittest.TestCase):
+    """serve.load_env_file: how an API key in .env reaches the SDK."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="alchemy-env-")
+        self.path = os.path.join(self.dir, ".env")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def test_parses_and_never_overrides_the_real_environment(self):
+        with open(self.path, "w", encoding="utf-8-sig") as fh:  # BOM, as some editors save
+            fh.write(
+                "# comment\n\n"
+                "export JQ_TEST_A=plain\n"
+                'JQ_TEST_B="quoted # not a comment"\n'
+                "JQ_TEST_C='single'\n"
+                "JQ_TEST_D=value # trailing comment\n"
+                "JQ_TEST_E=\n"
+                "JQ_TEST_F=has=equals\n"
+                "not a setting\n"
+                "1BAD=x\n"
+                "JQ_TEST_PRESET=from-file\n"
+            )
+        with mock.patch.dict(os.environ, {"JQ_TEST_PRESET": "from-env"}):
+            loaded = serve.load_env_file(self.path)
+            self.assertEqual(loaded, ["JQ_TEST_A", "JQ_TEST_B", "JQ_TEST_C", "JQ_TEST_D", "JQ_TEST_F"])
+            self.assertEqual(os.environ["JQ_TEST_A"], "plain")
+            self.assertEqual(os.environ["JQ_TEST_B"], "quoted # not a comment")
+            self.assertEqual(os.environ["JQ_TEST_C"], "single")
+            self.assertEqual(os.environ["JQ_TEST_D"], "value")
+            self.assertEqual(os.environ["JQ_TEST_F"], "has=equals")
+            self.assertNotIn("JQ_TEST_E", os.environ)  # blank: must not hide `ant auth login`
+            self.assertEqual(os.environ["JQ_TEST_PRESET"], "from-env")
+        self.assertNotIn("JQ_TEST_A", os.environ)
+
+    def test_missing_file(self):
+        self.assertEqual(serve.load_env_file(self.path), [])
+
+    def test_key_from_env_file_is_seen_as_credentials(self):
+        with open(self.path, "w") as fh:
+            fh.write("ANTHROPIC_API_KEY=sk-test-not-real\nJOBQUEST_MODEL=claude-test-model\n")
+        clean = {k: v for k, v in os.environ.items()
+                 if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "JOBQUEST_MODEL")}
+        with mock.patch.dict(os.environ, clean, clear=True):
+            self.assertEqual(alchemy.model(), alchemy.DEFAULT_MODEL)
+            serve.load_env_file(self.path)
+            self.assertEqual(alchemy.credentials_hint(), "env")
+            # read at call time, so a .env loaded after import still applies
+            self.assertEqual(alchemy.model(), "claude-test-model")
+            self.assertEqual(alchemy.build_brew_request({"recipe": {}})["model"], "claude-test-model")
+
+    def test_example_file_is_safe_to_copy(self):
+        with open(os.path.join(PROJECT, ".env.example"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertNotRegex(text, r"sk-ant-[A-Za-z0-9_-]{8,}")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            # the template's blank key loads nothing, so copying it unedited is harmless
+            self.assertEqual(serve.load_env_file(os.path.join(PROJECT, ".env.example")), [])
+
+
 class TestServer(ArchiveCase):
     """The alchemy routes in serve.py, over real HTTP on a random port."""
 
@@ -425,7 +487,7 @@ class TestServer(ArchiveCase):
         status, _, raw = self.request("GET", "/api/alchemy/status")
         self.assertEqual(status, 200)
         data = json.loads(raw)
-        self.assertEqual(data["model"], alchemy.MODEL)
+        self.assertEqual(data["model"], alchemy.model())
         self.assertIn("sdk", data)
         self.assertEqual(data["docs"][0]["id"], "job_pipeline/candidate_profile.md")
 
@@ -482,6 +544,11 @@ class TestServer(ArchiveCase):
 
     def test_unknown_alchemy_route(self):
         self.assertEqual(self.request("GET", "/api/alchemy/nope")[0], 404)
+
+    def test_env_file_is_never_served(self):
+        # only files inside tracker/ are served; .env sits next to serve.py
+        for path in ("/.env", "/../.env", "/%2e%2e/.env", "/.env.example", "/../serve.py"):
+            self.assertEqual(self.request("GET", path)[0], 404, path)
 
 
 if __name__ == "__main__":

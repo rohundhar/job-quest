@@ -640,8 +640,8 @@ function renderBanner() {
     html = '<b>SETUP</b>To brew letters, install the Anthropic SDK: <code>python3 -m pip install anthropic</code>, ' +
       'then restart serve.py.';
   } else if (STATUS && !STATUS.credentials) {
-    html = '<b>SETUP</b>No Anthropic credentials found yet. Run <code>ant auth login</code>, or set ' +
-      '<code>ANTHROPIC_API_KEY</code> before starting serve.py.';
+    html = '<b>SETUP</b>No Anthropic credentials found yet. Run <code>ant auth login</code>, or copy ' +
+      '<code>.env.example</code> to <code>.env</code>, add your API key and restart serve.py.';
   }
   el.innerHTML = html;
   el.hidden = !html;
@@ -873,7 +873,8 @@ function setupHelpHTML() {
     '<li>Install the SDK: <code>python3 -m pip install anthropic</code>, then restart serve.py.</li>' +
     '<li>Sign in with <code>ant auth login</code> (install it with <code>brew install anthropics/tap/ant</code>). ' +
       'No restart needed.</li>' +
-    '<li>Or set <code>ANTHROPIC_API_KEY</code> in the terminal that starts serve.py, then restart it.</li>' +
+    '<li>Or use an API key: copy <code>.env.example</code> to <code>.env</code> next to serve.py, paste the key ' +
+      'after <code>ANTHROPIC_API_KEY=</code>, and restart serve.py. <code>.env</code> is gitignored.</li>' +
     '</ul></div>';
 }
 
@@ -1099,7 +1100,7 @@ async function runDistill(docIds, focus) {
 
 function showHelp() {
   const s = STATUS || {};
-  const cred = { env: 'API key from the environment', profile: '`ant auth login` profile' }[s.credentials] || 'none found yet';
+  const cred = { env: 'API key (.env or environment)', profile: '`ant auth login` profile' }[s.credentials] || 'none found yet';
   openModal('❓ HOW THE STATION WORKS',
     '<div class="dblock"><h4>Recipe</h4><ul class="bullets">' +
       '<li><b>Shelves</b> hold ingredients: experience, persona, lens, tone and special one-offs. Drag them into the ' +

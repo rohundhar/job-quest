@@ -15,6 +15,8 @@ The Alchemy Station (tracker/alchemy.html, the cover-letter builder) keeps its
 ingredients and saved letters in alchemy_state.json, a separate file so the
 two pages can never overwrite each other's saves. Writing letters needs the
 Anthropic SDK and credentials; see alchemy.py. Everything else works without.
+An API key can go in .env next to this file (copy .env.example); it is loaded
+at startup, and a variable already set in your environment wins.
 
 Standard library only. Binds to localhost only.
 """
@@ -22,6 +24,7 @@ Standard library only. Binds to localhost only.
 import csv
 import json
 import os
+import re
 import shutil
 import sys
 import threading
@@ -37,6 +40,9 @@ BACKUP_PATH = os.path.join(ROOT, "job_tracker_state.backup.json")
 ALCHEMY_STATE_PATH = os.path.join(ROOT, "alchemy_state.json")
 ALCHEMY_BACKUP_PATH = os.path.join(ROOT, "alchemy_state.backup.json")
 MAX_ALCHEMY_BODY = 25 * 1024 * 1024
+# Local settings such as ANTHROPIC_API_KEY. Gitignored; .env.example is the template.
+ENV_PATH = os.path.join(ROOT, ".env")
+_ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 SOURCES = [
     ("postings.csv", "ranked"),
@@ -68,6 +74,36 @@ EMPTY_STATE = {
 }
 
 _state_lock = threading.Lock()
+
+
+def load_env_file(path):
+    """Copy KEY=value lines from a .env file into os.environ and return the
+    names set. A variable already set in the real environment wins, and empty
+    values are skipped, so a blank template line never hides `ant auth login`.
+    Understands comments, blank lines, `export KEY=...` and quoted values."""
+    if not os.path.isfile(path):
+        return []
+    loaded = []
+    with open(path, encoding="utf-8-sig") as fh:
+        for raw in fh:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[len("export "):].lstrip()
+            key, sep, value = line.partition("=")
+            key, value = key.strip(), value.strip()
+            if not sep or not _ENV_NAME.match(key):
+                continue
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            elif " #" in value:  # trailing comment after an unquoted value
+                value = value.split(" #", 1)[0].rstrip()
+            if not value or os.environ.get(key):
+                continue
+            os.environ[key] = value
+            loaded.append(key)
+    return loaded
 
 
 def active_sources():
@@ -359,8 +395,8 @@ def alchemy_note():
     if not alchemy.sdk_version():
         return "to write letters: python3 -m pip install anthropic"
     if not alchemy.credentials_hint():
-        return "to write letters: ant auth login, or set ANTHROPIC_API_KEY"
-    return "ready, model %s" % alchemy.MODEL
+        return "to write letters: ant auth login, or add ANTHROPIC_API_KEY to .env"
+    return "ready, model %s" % alchemy.model()
 
 
 def main():
@@ -371,6 +407,10 @@ def main():
 
     if not os.path.isdir(WEB_DIR):
         sys.exit("! missing %s -- the tracker/ folder should sit next to serve.py" % WEB_DIR)
+
+    env_loaded = load_env_file(ENV_PATH)
+    if os.path.isfile(ENV_PATH) and os.stat(ENV_PATH).st_mode & 0o077:
+        sys.stderr.write("! .env can be read by other users on this Mac; run: chmod 600 .env\n")
 
     jobs, meta = load_jobs()
     for missing in meta["missing"]:
@@ -392,6 +432,8 @@ def main():
         print("   DEMO DATA      -> invented postings from demo_data/ (no real listings,")
         print("                     and the apply buttons show a popup instead of opening)")
     print("   your progress -> %s" % STATE_PATH)
+    if env_loaded:  # names only, never values
+        print("   .env           -> %s" % ", ".join(env_loaded))
     print("   alchemy        -> %salchemy.html (%s)" % (url, alchemy_note()))
     print("   serving        -> %s" % url)
     print("   press Ctrl+C to stop")

@@ -10,9 +10,9 @@ serve.py imports this module. The Anthropic SDK is imported only when a letter
 is actually brewed, so the rest of Job Quest keeps working without it:
 
     python3 -m pip install anthropic
-    ant auth login            # or set ANTHROPIC_API_KEY
+    ant auth login            # or put ANTHROPIC_API_KEY in .env (see .env.example)
 
-Environment overrides:
+Environment overrides (also read from .env, which serve.py loads at startup):
     JOBQUEST_MODEL   model id (default claude-opus-5-5)
 """
 
@@ -27,11 +27,17 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-MODEL = os.environ.get("JOBQUEST_MODEL", "claude-opus-5-5")
+DEFAULT_MODEL = "claude-opus-5-5"
 # Server-side refusal fallback: if a safety classifier declines the request,
 # the API re-runs it on a fallback model inside the same call.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 MAX_TOKENS = 64000  # streamed, so a high ceiling costs nothing unless used
+
+
+def model():
+    """The model id: JOBQUEST_MODEL if set, read per call so a .env loaded
+    by serve.py at startup applies."""
+    return os.environ.get("JOBQUEST_MODEL") or DEFAULT_MODEL
 
 # Archive documents: anything in Resources/ (a few folders deep) plus the
 # pipeline's candidate profile.
@@ -366,7 +372,7 @@ def build_messages(payload, doc_blocks):
 
 def _base_request(effort, system, messages):
     return {
-        "model": MODEL,
+        "model": model(),
         "max_tokens": MAX_TOKENS,
         "system": system,
         "messages": messages,
@@ -419,8 +425,8 @@ def build_distill_request(payload):
 # Talking to Claude
 # ---------------------------------------------------------------------------
 
-SETUP_HINT = ("Sign in with `ant auth login` (no restart needed), or set ANTHROPIC_API_KEY "
-              "in the terminal that starts serve.py and restart it.")
+SETUP_HINT = ("Sign in with `ant auth login` (no restart needed), or copy .env.example to .env "
+              "next to serve.py, add your ANTHROPIC_API_KEY and restart serve.py.")
 
 
 def make_client():
@@ -459,7 +465,7 @@ def status():
     return {
         "sdk": sdk_version(),
         "credentials": credentials_hint(),
-        "model": MODEL,
+        "model": model(),
         "docs": list_archive(),
     }
 
@@ -490,9 +496,9 @@ def describe_error(exc):
         if isinstance(exc, anthropic.AuthenticationError):
             return "auth", "Anthropic rejected the credentials. " + SETUP_HINT
         if isinstance(exc, anthropic.PermissionDeniedError):
-            return "auth", "These credentials can't use %s: %s" % (MODEL, msg)
+            return "auth", "These credentials can't use %s: %s" % (model(), msg)
         if isinstance(exc, anthropic.NotFoundError):
-            return "api", "Model %s wasn't found. Set JOBQUEST_MODEL to another model id. (%s)" % (MODEL, msg)
+            return "api", "Model %s wasn't found. Set JOBQUEST_MODEL to another model id. (%s)" % (model(), msg)
         if isinstance(exc, anthropic.RateLimitError):
             return "rate", "Rate limited by the Anthropic API. Wait a minute and try again."
         if isinstance(exc, anthropic.BadRequestError):
@@ -588,7 +594,7 @@ def brew(payload, emit):
     emit({
         "type": "done",
         "stopReason": final.stop_reason,
-        "model": getattr(final, "model", MODEL),
+        "model": getattr(final, "model", None) or model(),
         "usage": _usage(final),
     })
 

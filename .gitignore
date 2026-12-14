@@ -29,3 +29,8 @@ venv/
 # Alchemy Station: ingredients, drafts and saved letters
 alchemy_state.json
 alchemy_state.backup.json
+
+# Local settings and secrets (your Anthropic API key). .env.example is the template.
+.env
+.env.*
+!.env.example

@@ -38,6 +38,22 @@ jobs:
           fi
           echo "No real postings tracked."
 
+      # The Alchemy Station's API key belongs in a gitignored .env. If one got
+      # committed anyway it is already public on GitHub, so stop the deploy and
+      # say so: the key must be revoked, not just deleted.
+      - name: Check no secrets are committed
+        run: |
+          tracked_env=$(git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$tracked_env" ]; then
+            echo "::error::.env files are tracked in git: $tracked_env. Revoke any key in them at platform.claude.com, then git rm --cached them."
+            exit 1
+          fi
+          if git grep -nE 'sk-ant-[A-Za-z0-9_-]{20,}' -- . ; then
+            echo "::error::Something that looks like an Anthropic API key is committed. Revoke it at platform.claude.com, then remove it."
+            exit 1
+          fi
+          echo "No secrets tracked."
+
       - name: Check demo data is present and has no live links
         run: |
           python3 - <<'PY'
