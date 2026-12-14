@@ -654,6 +654,72 @@
       "ats": "ashby",
       "slug": "ramp",
       "type": "ai_forward"
+    },
+    {
+      "name": "OuterSignal",
+      "ats": "ashby",
+      "slug": "outersignal",
+      "type": "ai_forward"
+    },
+    {
+      "name": "Lumbra",
+      "ats": "ashby",
+      "slug": "lumbra",
+      "type": "core_ai"
+    },
+    {
+      "name": "Concourse",
+      "ats": "ashby",
+      "slug": "concourse",
+      "type": "core_ai"
+    },
+    {
+      "name": "Bluefish AI",
+      "ats": "greenhouse",
+      "slug": "bluefishai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Patlytics",
+      "ats": "ashby",
+      "slug": "patlytics",
+      "type": "core_ai"
+    },
+    {
+      "name": "OpenRouter",
+      "ats": "ashby",
+      "slug": "openrouter",
+      "type": "core_ai"
+    },
+    {
+      "name": "Slang AI",
+      "ats": "lever",
+      "slug": "slangai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Reflection AI",
+      "ats": "ashby",
+      "slug": "reflectionai",
+      "type": "core_ai"
+    },
+    {
+      "name": "fal",
+      "ats": "ashby",
+      "slug": "fal-ai",
+      "type": "core_ai"
+    },
+    {
+      "name": "Serval",
+      "ats": "ashby",
+      "slug": "serval",
+      "type": "core_ai"
+    },
+    {
+      "name": "Pangram Labs",
+      "ats": "ashby",
+      "slug": "pangramlabs",
+      "type": "core_ai"
     }
   ]
 }

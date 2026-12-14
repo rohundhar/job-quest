@@ -1070,6 +1070,7 @@ function renderDrawer(key) {
     '<button class="apply-btn" data-open="' + esc(j.applyUrl) + '">🚀 APPLY NOW</button>' +
     '<button class="link-btn" data-open="' + esc(j.url) + '">🔗 VIEW POSTING</button>' +
     '<button data-copy="' + esc(j.title + ' — ' + j.company + '\n' + (j.url || '')) + '">📋 COPY</button>' +
+    '<button class="brew-link-btn" data-brew="' + esc(j._key) + '" title="Write a cover letter for this job">⚗ BREW LETTER</button>' +
     '<span style="flex:1"></span>' +
     '<button id="prevJob" title="Previous (←)">◀</button>' +
     '<button id="nextJob" title="Next (→)">▶</button>';
@@ -1240,6 +1241,7 @@ function wireEvents() {
   });
   $('#btnReset').addEventListener('click', resetFilters);
   $('#btnSaveFilter').addEventListener('click', saveCurrentFilter);
+  $('#btnAlchemy').addEventListener('click', () => { location.href = './alchemy.html'; });
   $('#btnAchievements').addEventListener('click', () => { sfx.click(); showAchievements(); });
   $('#btnHelp').addEventListener('click', () => { sfx.click(); showHelp(); });
   $('#btnSound').addEventListener('click', () => {
@@ -1287,6 +1289,13 @@ function wireEvents() {
       // malformed or javascript: value to window.open.
       if (!/^https?:\/\//i.test(url)) { showNoPosting(); return; }
       window.open(url, '_blank', 'noopener');
+      return;
+    }
+    const brew = e.target.closest('[data-brew]');
+    if (brew) {
+      // A new tab keeps your place on the board. The station has its own
+      // state file, so the two pages never overwrite each other's saves.
+      window.open('./alchemy.html?job=' + encodeURIComponent(brew.dataset.brew), '_blank');
       return;
     }
     const copy = e.target.closest('[data-copy]');

@@ -733,3 +733,7 @@ textarea.note { min-height: 92px; resize: vertical; line-height: 1.55; }
   .drawer { width: 100%; }
   .hud-stats .stat { min-width: 52px; padding: 5px 7px; }
 }
+
+/* opens the Alchemy Station (alchemy.html) for this job */
+.brew-link-btn { background: var(--gold); color: #1a1300; }
+.brew-link-btn:hover { background: #ffe07a; }

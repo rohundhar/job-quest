@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alchemy Station · Job Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chivo+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0818'/><rect x='6' y='2' width='4' height='5' fill='%238c52ff'/><rect x='4' y='7' width='8' height='6' fill='%23a8ff3e'/><rect x='5' y='13' width='6' height='1' fill='%23a8ff3e'/></svg>">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="alchemy.css">
+</head>
+<body class="alchemy-page">
+
+<!-- ================= HUD ================= -->
+<header class="hud">
+  <div class="hud-brand">
+    <div class="avatar-box" id="flaskIcon" title="Alchemy Station"></div>
+    <div>
+      <h1 class="hud-title">ALCHEMY STATION <span class="demo-badge">DEMO</span></h1>
+      <div class="hud-sub" id="stationNote">warming the cauldron…</div>
+    </div>
+  </div>
+  <div class="toolbar-spacer"></div>
+  <div class="hud-actions">
+    <span class="save-dot" id="saveDot">—</span>
+    <button class="icon-btn" id="btnGrimoire" title="Saved letters (grimoire)">📖</button>
+    <button class="icon-btn" id="btnSound" title="Toggle sound">🔊</button>
+    <button class="icon-btn" id="btnCrt" title="Toggle scanlines">📺</button>
+    <button class="icon-btn" id="btnHelp" title="How the station works">?</button>
+    <button id="btnBoard" title="Back to the job tracker">◀ QUEST BOARD</button>
+  </div>
+</header>
+
+<div class="setup-banner" id="setupBanner" hidden></div>
+
+<div class="station">
+
+  <!-- ---------- INGREDIENT SHELVES ---------- -->
+  <aside class="shelves pix" id="shelves" aria-label="Ingredient shelves">
+    <div class="shelf-tools">
+      <input type="search" id="ingSearch" placeholder="search ingredients…" autocomplete="off">
+      <button id="btnNewIng" title="Write a new ingredient">+ NEW</button>
+    </div>
+    <p class="shelf-hint">Drag ingredients into the cauldron, or click to add. Drag one back here to remove it.</p>
+    <div id="shelfList"></div>
+  </aside>
+
+  <!-- ---------- WORKBENCH: recipient + cauldron ---------- -->
+  <section class="workbench">
+
+    <div class="pix panel" id="recipientPanel">
+      <h2 class="panel-title">🎯 The Recipient</h2>
+
+      <div class="job-link">
+        <div id="linkedJob"></div>
+        <div class="job-search-wrap">
+          <input type="search" id="jobSearch" placeholder="🔗 link a tracked job: search title or company…" autocomplete="off">
+          <div class="job-results" id="jobResults" hidden></div>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <label class="field"><span>Name</span><input type="text" id="rName" placeholder="Jordan Lee" autocomplete="off"></label>
+        <label class="field"><span>Their title</span><input type="text" id="rTitle" placeholder="Head of Product" autocomplete="off"></label>
+        <label class="field"><span>Company</span><input type="text" id="rCompany" placeholder="Acme" autocomplete="off"></label>
+        <label class="field"><span>Role</span><input type="text" id="rRole" placeholder="Senior Product Manager" autocomplete="off"></label>
+      </div>
+      <label class="field"><span>Job posting &amp; company context</span>
+        <textarea id="rContext" rows="5" placeholder="Paste the job description, what the company does, why you're writing… Linking a tracked job fills this in."></textarea>
+      </label>
+    </div>
+
+    <div class="pix panel cauldron-panel">
+      <h2 class="panel-title">⚗ The Cauldron <span class="hint" id="potCount"></span></h2>
+      <div class="cauldron" id="cauldron" tabindex="-1">
+        <div class="cauldron-art" id="cauldronArt" aria-hidden="true"></div>
+        <div class="pot-list" id="potList"></div>
+      </div>
+
+      <div class="recipe-controls">
+        <div class="control-row"><span class="control-label">Vessel</span><div class="chips" id="vesselChips"></div></div>
+        <div class="control-row"><span class="control-label">Length</span><div class="chips" id="lengthChips"></div></div>
+        <div class="control-row"><span class="control-label">Potency</span><div class="chips" id="potencyChips"></div></div>
+        <label class="field"><span>Anything else?</span>
+          <textarea id="notes" rows="2" placeholder="e.g. I'm in NYC from June · mention that Priya referred me · keep it to three paragraphs"></textarea>
+        </label>
+      </div>
+
+      <details class="archive" id="archive">
+        <summary><span>📚 Archive</span> <span class="hint" id="archiveCount"></span></summary>
+        <div class="archive-list" id="archiveList"></div>
+        <p class="archive-hint">The model reads these as the source of truth about you. Add past cover letters, bios
+          or writing samples to <code>Resources/</code> (PDF, DOCX, MD or TXT) and reload.</p>
+      </details>
+
+      <button class="brew-btn" id="btnBrew">⚗ BREW LETTER</button>
+    </div>
+  </section>
+
+  <!-- ---------- THE ELIXIR (output) ---------- -->
+  <section class="pix panel elixir" id="elixirPanel">
+    <h2 class="panel-title">🧪 The Elixir <span class="elixir-status" id="elixirStatus"></span></h2>
+    <div class="parchment">
+      <textarea id="letter" spellcheck="true" placeholder="Your letter appears here. Fill the cauldron, then hit BREW. Once it's written you can edit it right here."></textarea>
+    </div>
+    <div class="elixir-meta" id="elixirMeta"></div>
+    <div class="elixir-actions">
+      <button id="btnCopy">📋 COPY</button>
+      <button id="btnDownload">⬇ .TXT</button>
+      <button id="btnSaveLetter">📖 SAVE</button>
+      <button id="btnUndo" title="Go back to the letter before the last brew" hidden>↶ PREVIOUS</button>
+      <span class="toolbar-spacer"></span>
+      <button id="btnClearLetter" title="Clear the letter">✕</button>
+    </div>
+    <div class="refine">
+      <div class="refine-row">
+        <input type="text" id="refineInput" placeholder="Refine: shorter, warmer, open with a specific story…" autocomplete="off">
+        <button id="btnRefine">↻ REFINE</button>
+      </div>
+      <div class="chips" id="refineChips"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">—</h3>
+      <button id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="alchemy.js"></script>
+</body>
+</html>

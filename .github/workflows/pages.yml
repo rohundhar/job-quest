@@ -57,6 +57,12 @@ jobs:
       - name: Test demo-mode wiring
         run: node tools/test_demo_mode.mjs
 
+      # No SDK or credentials in CI: these use a fake Claude client.
+      - name: Test the Alchemy Station
+        run: |
+          python3 tools/test_alchemy.py
+          node tools/test_alchemy_ui.mjs
+
       - name: Check demo data is in sync with the generator
         run: |
           python3 tools/make_demo_data.py

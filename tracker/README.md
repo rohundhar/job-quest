@@ -23,6 +23,7 @@ Stop it with Ctrl+C. Standard library only — nothing to install.
 | `postings.csv`, `postings_overflow.csv` | the weekly scheduled task | job listings |
 | `job_tracker_state.json` | this app | statuses, notes, saved loadouts, XP, badges |
 | `job_tracker_state.backup.json` | this app | the previous version, rewritten on every save |
+| `alchemy_state.json` (+ `.backup`) | the Alchemy Station | ingredients, the current draft, saved letters |
 
 The two sides never touch each other. The CSVs are re-read on every page
 load, so Sunday's refresh shows up when you reload; the app only ever
@@ -35,6 +36,15 @@ localStorage as a backstop, and flushes on tab close. If the server isn't
 reachable the app says `LOCAL ONLY` and keeps working from that mirror.
 
 Export/import JSON backups live under the **?** button.
+
+## Alchemy Station (cover letters)
+
+The ⚗ button in the HUD opens `alchemy.html`, a cover-letter builder. **⚗ BREW LETTER**
+in a job's dossier opens it in a new tab with that job linked. Drag ingredients
+(experience, persona, lens, tone, special) into the cauldron, say who the letter is
+for, and Claude writes it from your documents in `Resources/`. It keeps its own state
+file, so it never competes with this page's saves. Setup and details are in the
+[main README](../README.md#the-alchemy-station-cover-letters).
 
 ## Statuses and XP
 

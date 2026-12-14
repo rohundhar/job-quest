@@ -11,6 +11,11 @@ weekly scheduled task can rewrite them underneath this with no consequence.
 Your own data (statuses, notes, saved filters, XP) lives in
 job_tracker_state.json and is never touched by that task.
 
+The Alchemy Station (tracker/alchemy.html, the cover-letter builder) keeps its
+ingredients and saved letters in alchemy_state.json, a separate file so the
+two pages can never overwrite each other's saves. Writing letters needs the
+Anthropic SDK and credentials; see alchemy.py. Everything else works without.
+
 Standard library only. Binds to localhost only.
 """
 
@@ -23,10 +28,15 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import alchemy
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(ROOT, "tracker")
 STATE_PATH = os.path.join(ROOT, "job_tracker_state.json")
 BACKUP_PATH = os.path.join(ROOT, "job_tracker_state.backup.json")
+ALCHEMY_STATE_PATH = os.path.join(ROOT, "alchemy_state.json")
+ALCHEMY_BACKUP_PATH = os.path.join(ROOT, "alchemy_state.backup.json")
+MAX_ALCHEMY_BODY = 25 * 1024 * 1024
 
 SOURCES = [
     ("postings.csv", "ranked"),
@@ -116,20 +126,36 @@ def read_state():
     return state
 
 
-def write_state(state):
+def write_state(state, path=None, backup=None):
     """Write atomically, keeping one rolling backup of the previous version."""
+    path = path or STATE_PATH
+    backup = backup or BACKUP_PATH
     with _state_lock:
-        if os.path.exists(STATE_PATH):
+        if os.path.exists(path):
             try:
-                shutil.copy2(STATE_PATH, BACKUP_PATH)
+                shutil.copy2(path, backup)
             except OSError:
                 pass
-        tmp = STATE_PATH + ".tmp"
+        tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(state, fh, indent=2, ensure_ascii=False)
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(tmp, STATE_PATH)
+        os.replace(tmp, path)
+
+
+def read_alchemy_state():
+    """The builder's ingredients, current draft and saved letters. An empty
+    object means 'never used': the page seeds its starter ingredients."""
+    if not os.path.exists(ALCHEMY_STATE_PATH):
+        return {}
+    try:
+        with open(ALCHEMY_STATE_PATH, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (ValueError, OSError) as exc:
+        sys.stderr.write("! could not read alchemy state (%s); starting fresh\n" % exc)
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -140,7 +166,8 @@ class Handler(BaseHTTPRequestHandler):
             line = fmt % args
         except Exception:
             line = fmt
-        if "/api/state" in line:  # the state PUTs are frequent and uninteresting
+        # the state PUTs are frequent and uninteresting
+        if "/api/state" in line or "/api/alchemy/state" in line:
             return
         sys.stderr.write("  %s\n" % line)
 
@@ -169,6 +196,86 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def is_local_request(self):
+        """The alchemy routes read personal documents and spend API credits,
+        so only this app may call them. Checking Host defeats DNS rebinding;
+        checking Origin stops other sites posting here from your browser."""
+        port = self.server.server_address[1]
+        hosts = {"127.0.0.1:%d" % port, "localhost:%d" % port}
+        if (self.headers.get("Host") or "") not in hosts:
+            return False
+        origin = self.headers.get("Origin")
+        return not origin or origin in {"http://" + h for h in hosts}
+
+    def read_json_body(self, limit):
+        """Parse a JSON request body, or send an error and return None.
+        Requiring application/json also forces a CORS preflight on any
+        cross-site request, which this server never approves."""
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            self.send_json({"ok": False, "error": "expected application/json"}, 415)
+            return None
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > limit:
+            self.send_json({"ok": False, "error": "bad payload size"}, 400)
+            return None
+        try:
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+        except ValueError as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
+            return None
+        if not isinstance(data, dict):
+            self.send_json({"ok": False, "error": "body must be an object"}, 400)
+            return None
+        return data
+
+    def handle_alchemy(self, method, path):
+        if not self.is_local_request():
+            self.send_json({"ok": False, "error": "local requests only"}, 403)
+            return
+        if method == "GET" and path == "/api/alchemy/status":
+            self.send_json(alchemy.status())
+        elif method == "GET" and path == "/api/alchemy/state":
+            self.send_json(read_alchemy_state())
+        elif method in ("PUT", "POST") and path == "/api/alchemy/state":
+            data = self.read_json_body(MAX_ALCHEMY_BODY)
+            if data is not None:
+                write_state(data, ALCHEMY_STATE_PATH, ALCHEMY_BACKUP_PATH)
+                self.send_json({"ok": True})
+        elif method == "POST" and path == "/api/alchemy/brew":
+            data = self.read_json_body(MAX_ALCHEMY_BODY)
+            if data is not None:
+                self.stream_brew(data)
+        elif method == "POST" and path == "/api/alchemy/distill":
+            data = self.read_json_body(MAX_ALCHEMY_BODY)
+            if data is not None:
+                try:
+                    self.send_json(dict(alchemy.distill(data), ok=True))
+                except alchemy.AlchemyError as exc:
+                    code = 400 if exc.kind == "input" else 502
+                    self.send_json({"ok": False, "kind": exc.kind, "error": exc.message}, code)
+        else:
+            self.send_error(404, "Not found")
+
+    def stream_brew(self, payload):
+        """Newline-delimited JSON events, written as they arrive. The server
+        speaks HTTP/1.0, so the connection closing marks the end."""
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+
+        def emit(event):
+            self.wfile.write((json.dumps(event) + "\n").encode("utf-8"))
+            self.wfile.flush()
+
+        try:
+            alchemy.brew(payload, emit)
+        except (BrokenPipeError, ConnectionResetError):
+            sys.stderr.write("  brew stopped: the page closed the connection\n")
+        self.close_connection = True
+
     def resolve(self, url_path):
         """Map a URL path to a file inside tracker/, refusing to escape it."""
         rel = url_path.lstrip("/") or "index.html"
@@ -184,6 +291,9 @@ class Handler(BaseHTTPRequestHandler):
     # -- routes ----------------------------------------------------------
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path.startswith("/api/alchemy/"):
+            self.handle_alchemy("GET", path)
+            return
         if path == "/api/jobs":
             jobs, meta = load_jobs()
             self.send_json({"jobs": jobs, "meta": meta})
@@ -209,7 +319,22 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404, "Not found")
 
     def do_PUT(self):
-        if self.path.split("?", 1)[0] != "/api/state":
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/api/alchemy/"):
+            self.handle_alchemy("PUT", path)
+            return
+        self.save_tracker_state(path)
+
+    def do_POST(self):
+        # The tracker flushes its state with navigator.sendBeacon, which POSTs.
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/api/alchemy/"):
+            self.handle_alchemy("POST", path)
+            return
+        self.save_tracker_state(path)
+
+    def save_tracker_state(self, path):
+        if path != "/api/state":
             self.send_error(404, "Not found")
             return
         length = int(self.headers.get("Content-Length") or 0)
@@ -228,7 +353,14 @@ class Handler(BaseHTTPRequestHandler):
         write_state(state)
         self.send_json({"ok": True, "savedAt": os.path.getmtime(STATE_PATH)})
 
-    do_POST = do_PUT
+
+def alchemy_note():
+    """One line for the startup banner on whether letters can be brewed."""
+    if not alchemy.sdk_version():
+        return "to write letters: python3 -m pip install anthropic"
+    if not alchemy.credentials_hint():
+        return "to write letters: ant auth login, or set ANTHROPIC_API_KEY"
+    return "ready, model %s" % alchemy.MODEL
 
 
 def main():
@@ -260,6 +392,7 @@ def main():
         print("   DEMO DATA      -> invented postings from demo_data/ (no real listings,")
         print("                     and the apply buttons show a popup instead of opening)")
     print("   your progress -> %s" % STATE_PATH)
+    print("   alchemy        -> %salchemy.html (%s)" % (url, alchemy_note()))
     print("   serving        -> %s" % url)
     print("   press Ctrl+C to stop")
     print("")
